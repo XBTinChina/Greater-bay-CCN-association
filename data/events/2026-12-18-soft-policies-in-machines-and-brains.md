@@ -1,7 +1,7 @@
 ---
 title: Soft Policies in Machines and Brains
 type: seminar
-date: 2026-12-11
+date: 2026-12-18
 start: "16:00"
 speaker: Bo Shen
 speaker_native: 沈波

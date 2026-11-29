@@ -14,6 +14,11 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'ignore',
+  redirects: {
+    // Astro writes this destination directly into the static redirect page.
+    '/events/2026-12-11-soft-policies-in-machines-and-brains/':
+      `${base.replace(/\/$/, '')}/events/2026-12-18-soft-policies-in-machines-and-brains/`,
+  },
   build: {
     format: 'directory',
   },
