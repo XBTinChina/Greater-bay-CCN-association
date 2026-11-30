@@ -1,0 +1,56 @@
+---
+// Static network trajectories echo the reference artwork without an image
+// request. The illustration is decorative; the adjacent copy names the network.
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+
+const coralOrbits = Array.from({ length: 8 }, (_, i) => {
+  const spread = i / 7;
+  return `M125 260
+    C${220 - 18 * spread} ${310 + 40 * spread}, ${425 - 20 * spread} ${80 + 65 * spread}, 580 105
+    C${635 + 80 * spread} ${115 - 35 * spread}, ${645 + 130 * spread} ${235 - 200 * spread}, ${570 + 50 * spread} ${235 - 220 * spread}
+    C${420 + 20 * spread} ${265 - 280 * spread}, ${250 - 10 * spread} ${55 + 320 * spread}, ${110 - 35 * spread} ${305 + 50 * spread}
+    C${48 - 14 * spread} ${278 + 110 * spread}, ${85 - 60 * spread} ${225 + 55 * spread}, 125 260Z`;
+});
+
+const limeOrbits = Array.from({ length: 7 }, (_, i) => {
+  const spread = i / 6;
+  return `M125 260
+    C${30 - 35 * spread} ${260 - 35 * spread}, ${100 - 45 * spread} ${80 - 105 * spread}, ${255 - 65 * spread} ${140 - 95 * spread}
+    C${390 + 30 * spread} ${140 - 85 * spread}, ${505 + 160 * spread} ${245 - 70 * spread}, 560 360
+    C${620 + 135 * spread} ${410 - 15 * spread}, ${645 + 155 * spread} ${245 - 5 * spread}, ${545 - 25 * spread} ${195 - 65 * spread}
+    C${395 - 20 * spread} ${125 + 5 * spread}, ${125 - 40 * spread} ${135 + 65 * spread}, 125 260Z`;
+});
+---
+
+<svg
+  class:list={['signal-illustration', cls]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 760 410"
+  width="760"
+  height="410"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect width="760" height="410" fill="#6a32ed" />
+  <g fill="none" stroke="#dafb50" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    {limeOrbits.map((d) => <path d={d} />)}
+  </g>
+  <g fill="none" stroke="#ff7366" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    {coralOrbits.map((d) => <path d={d} />)}
+  </g>
+  <circle cx="125" cy="260" r="23" fill="#dafb50" />
+  <circle cx="580" cy="105" r="23" fill="#ff7366" />
+  <circle cx="560" cy="360" r="23" fill="#dafb50" />
+</svg>
+
+<style>
+  .signal-illustration {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #6a32ed;
+  }
+</style>
