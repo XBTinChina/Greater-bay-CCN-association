@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
+import { getCollection } from 'astro:content';
 import Mark from '../components/Mark.astro';
-import { network, forms, routes } from '../lib/network';
+import { network, routes } from '../lib/network';
 import { url, absolute } from '../lib/url';
 
 interface Props {
@@ -24,9 +25,12 @@ const nav: Array<[string, string]> = [
   ['Labs', 'labs/'],
   ['Seminars', 'events/'],
   ['Opportunities', 'positions/'],
-  ['Resources', 'resources/'],
-  ['About', 'about/'],
 ];
+// The submission page and old links still work while the collection is empty.
+if ((await getCollection('tutorials', (entry) => !entry.data.draft)).length) {
+  nav.push(['Resources', 'resources/']);
+}
+nav.push(['About', 'about/']);
 
 const current = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (path: string) => current.startsWith(url(path));
@@ -103,16 +107,12 @@ const ogImage = absolute('og.png');
             {network.name_native && <> · <span lang="zh">{network.name_native}</span></>}
           </div>
           <div class="links">
-            <a href={url('join/')}>Join</a>
-            <a href={routes.nominateEmail || forms.nomination}>Nominate a speaker</a>
+            <a href={url('join/')}>Join as a lab</a>
+            <a href={url('events/#speak')}>Give a talk</a>
             {network.mailing_list_url && <a href={network.mailing_list_url}>Newsletter</a>}
             <a href={url('docs/')}>Documents</a>
             <a href={network.repo_url}>GitHub</a>
-            {network.contact_email ? (
-              <a href={`mailto:${network.contact_email}`}>Email</a>
-            ) : (
-              <a href={forms.issues}>Contact</a>
-            )}
+            <a href={url('about/#contact')}>Contact</a>
           </div>
         </div>
         <div class="row" style="margin-top:0.6rem">

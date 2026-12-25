@@ -82,44 +82,57 @@ const docs = (await getCollection('docs', (d) => !d.data.draft && d.data.audienc
     </dl>
   </div>
 
+  <h2 id="contact">Contact</h2>
+  {(reachable.length > 0 || network.contact_email) && (
+    <dl class="facts">
+      {reachable.map((c) => (
+        <>
+          <dt>{c.role}</dt>
+          <dd>{c.name} · <a href={`mailto:${c.email}`}>{c.email}</a></dd>
+        </>
+      ))}
+      {network.contact_email && (
+        <>
+          <dt>General enquiries</dt>
+          <dd><a href={`mailto:${network.contact_email}`}>{network.contact_email}</a></dd>
+        </>
+      )}
+    </dl>
+  )}
+  <p class="prose">
+    For private enquiries, contact a coordinator directly.
+    For public suggestions or corrections, <a href={forms.issues}>open a GitHub issue</a>.
+  </p>
+  <p class="prose">
+    {network.mailing_list_url ? (
+      <><a href={network.mailing_list_url}>Subscribe to GBA-CCN Network Updates</a> for seminars, events, open positions and network news.
+        You can unsubscribe from any newsletter email.</>
+    ) : network.contact_email ? (
+      <>To receive news about seminars, events and open positions, <a href={routes.followEmail}>send a short email</a>.</>
+    ) : (
+      <>Contact a member lab for the announcement list and seminar joining details.</>
+    )}
+  </p>
+
   <h2>Coordinators</h2>
   {network.coordinators.length === 0 ? (
     <p class="muted">To be announced.</p>
   ) : (
-    <>
-      <ul class="conveners">
-        {network.coordinators.map((c) => (
-          <li>
-            <div class="who">
-              {c.url ? <a href={c.url}>{c.name}</a> : c.name}
-              {c.name_native && <span class="muted"> {c.name_native}</span>}
-            </div>
-            <div class="chips">
-              <span class={`chip aff hue-${hue(affs, c.institution)}`}>{c.institution}</span>
-              <span class={`chip role hue-${hue(roles, c.role, HUES / 2)}`}>{c.role}</span>
-            </div>
-            {c.role_detail && <p class="small muted">{c.role_detail}</p>}
-          </li>
-        ))}
-      </ul>
-      <details class="contacts">
-        <summary>Email addresses</summary>
-        {reachable.length > 0 && (
-          <dl class="facts">
-            {reachable.map((c) => (
-              <>
-                <dt>{c.name}</dt>
-                <dd><a href={`mailto:${c.email}`}>{c.email}</a></dd>
-              </>
-            ))}
-          </dl>
-        )}
-        <p class="small muted">
-          You can <a href={forms.issues}>open a GitHub issue</a> for a public suggestion or correction.
-          Issues are visible to everyone. Send private matters directly to a coordinator.
-        </p>
-      </details>
-    </>
+    <ul class="conveners">
+      {network.coordinators.map((c) => (
+        <li>
+          <div class="who">
+            {c.url ? <a href={c.url}>{c.name}</a> : c.name}
+            {c.name_native && <span class="muted"> {c.name_native}</span>}
+          </div>
+          <div class="chips">
+            <span class={`chip aff hue-${hue(affs, c.institution)}`}>{c.institution}</span>
+            <span class={`chip role hue-${hue(roles, c.role, HUES / 2)}`}>{c.role}</span>
+          </div>
+          {c.role_detail && <p class="small muted">{c.role_detail}</p>}
+        </li>
+      ))}
+    </ul>
   )}
   {founding && (
     <p class="small muted">This list is updated as coordinators confirm their participation.</p>
@@ -151,28 +164,4 @@ const docs = (await getCollection('docs', (d) => !d.data.draft && d.data.audienc
     </dl>
   )}
   <p class="small"><a href={url('docs/')}>All documents, including coordinator handbooks</a></p>
-
-  <h2>Contact</h2>
-  <p>
-    {network.contact_email ? (
-      <>
-        <a href={`mailto:${network.contact_email}`}>{network.contact_email}</a>.
-      </>
-    ) : (
-      <>
-        For a public enquiry, <a href={forms.issues}>open a GitHub issue</a> or contact a member lab.
-        Contact a coordinator directly for private matters.
-      </>
-    )}
-  </p>
-  <p>
-    {network.mailing_list_url ? (
-      <><a href={network.mailing_list_url}>Subscribe to GBA-CCN Network Updates</a> for seminars, events, open positions and network news.
-        Subscription is optional, needs no GitHub account, and you can unsubscribe from any newsletter email.</>
-    ) : network.contact_email ? (
-      <>To receive news about seminars, events and open positions, <a href={routes.followEmail}>send a short email</a>.</>
-    ) : (
-      <>Contact a member lab for the announcement list and seminar joining details.</>
-    )}
-  </p>
 </Base>

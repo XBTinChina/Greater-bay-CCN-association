@@ -1,58 +1,46 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { forms, network } from '../../lib/network';
 import { url } from '../../lib/url';
 import { formatDate } from '../../lib/events';
+import { publishedLab, labName } from '../../lib/labs';
+import { listedPositions, positionLabels } from '../../lib/positions';
 import { POSITION_TYPE_LABELS, POSITION_TYPES } from '../../lib/taxonomy';
 import ExpandCards from '../../components/ExpandCards.astro';
 
-const now = new Date();
-const all = await getCollection('positions', (p) => !p.data.draft);
-const open = all
-  .filter((p) => {
-    const until = p.data.expires ?? p.data.deadline;
-    return !until || until.getTime() + 24 * 60 * 60 * 1000 >= now.getTime();
-  })
-  .sort((a, b) => {
-    const da = a.data.deadline?.getTime() ?? Number.POSITIVE_INFINITY;
-    const db = b.data.deadline?.getTime() ?? Number.POSITIVE_INFINITY;
-    return da - db || b.data.posted.getTime() - a.data.posted.getTime();
-  });
-const rendered = await Promise.all(open.map(async (p) => ({ p, Content: (await render(p)).Content })));
+const positions = await listedPositions();
+const rendered = await Promise.all(positions.map(async ({ p, isOpen }) => ({
+  p, isOpen, lab: await publishedLab(p.data.lab), Content: (await render(p)).Content,
+})));
 
 // Filter options come from the listings on the page, so a rank or a city with
 // nothing behind it never appears. Ranks keep the taxonomy's order, which runs
 // from the most junior post to the most senior; cities are alphabetical because
 // no order between them is meaningful.
-const ranks = POSITION_TYPES.filter((t) => open.some((p) => p.data.type === t));
-const cities = [...new Set(open.map((p) => p.data.city))].sort((a, b) => a.localeCompare(b, 'en'));
+const ranks = POSITION_TYPES.filter((t) => positions.some(({ p }) => p.data.type.includes(t)));
+const cities = [...new Set(positions.map(({ p }) => p.data.city))].sort((a, b) => a.localeCompare(b, 'en'));
 // Below this the filters are more furniture than help. Three is the point at
 // which the board stops fitting on one screen on a phone, and at which the
 // dropdowns stop being degenerate: with two listings a rank or a place filter
 // can only ever say "this one" or "the other one".
-const showFilters = open.length >= 3;
+const showFilters = positions.length >= 3;
 ---
 
 <Base title="Opportunities" description="PhD, postdoc, research assistant and faculty openings shared by Greater Bay Area member labs and affiliate labs elsewhere.">
   <h1>Opportunities</h1>
   <p class="lead">
     PhD, postdoctoral, research assistant and faculty openings shared by member and affiliate labs.
-    Check each listing's application link for current details and requirements.
+    Check the deadline and follow the instructions in each listing to apply.
   </p>
-  <div class="actions" style="margin-top:0.5rem">
-    <a class="btn primary" href={forms.position}>Post a position</a>
-  </div>
   <p class="small muted">
-    Any member or affiliate lab may post.
-    The form needs a free GitHub account
-    {network.contact_email ? <>, or <a href={`mailto:${network.contact_email}?subject=${encodeURIComponent('[Position] New opening')}`}>email the listing</a> to the coordinators</> : ''}.
-    A coordinator reviews each submission before it is published.
+    For internships, research experience or collaboration, see{' '}
+    <a href={url('labs/?q=Looking%20for')}>what labs are looking for</a> and ask about availability.
   </p>
 
-  {showFilters && (
+  {positions.length > 0 && (
     <>
-      <form class="filters" id="position-filters" role="search" aria-label="Filter positions" onsubmit="return false">
+      <form class="filters three" id="position-filters" hidden={!showFilters} role="search" aria-label="Filter positions" onsubmit="return false">
         <input type="search" id="f-text" aria-label="Search positions" placeholder="Search" autocomplete="off" />
         <select id="f-rank" aria-label="Position type">
           <option value="">All position types</option>
@@ -71,32 +59,35 @@ const showFilters = open.length >= 3;
     <p class="quiet">No open positions are listed at the moment. Member and affiliate labs can add new openings here.</p>
   ) : (
     <ul class="rows" id="position-list">
-      {rendered.map(({ p, Content }) => (
+      {rendered.map(({ p, isOpen, lab, Content }) => (
         <li
+          id={`position-${p.id}`}
           class="row"
           data-expandable
-          data-rank={p.data.type}
+          data-rank={p.data.type.join(' ')}
           data-city={p.data.city}
-          data-text={[p.data.title, p.data.pi ?? '', p.data.institution, p.data.city, POSITION_TYPE_LABELS[p.data.type]]
-            .join(' ')
-            .toLowerCase()}
+          data-text={[p.data.title, p.data.pi, p.data.institution, p.data.city, positionLabels(p),
+            lab && labName(lab), lab?.data.institution_short].join(' ')}
         >
           <div class="when">
-            <b>{POSITION_TYPE_LABELS[p.data.type]}</b>
-            <span>{p.data.deadline ? `Deadline ${formatDate(p.data.deadline, { weekday: undefined })}` : 'Deadline not specified'}</span>
+            <b>{positionLabels(p)}</b>
+            <span>{p.data.deadline
+              ? `${isOpen ? 'Deadline' : 'Deadline passed'} ${formatDate(p.data.deadline, { weekday: undefined })}`
+              : 'Deadline not specified'}</span>
             <span><br />posted {formatDate(p.data.posted, { weekday: undefined })}</span>
           </div>
           <div>
-            <div class="title">{p.data.url ? <a href={p.data.url}>{p.data.title}</a> : p.data.title}</div>
+            <div class="title">{isOpen && p.data.url ? <a href={p.data.url}>{p.data.title}</a> : p.data.title}</div>
             <div class="sub">
               {p.data.pi && `${p.data.pi} · `}
               {p.data.institution} · {p.data.city}
             </div>
             <div class="prose small" style="margin-top:0.5rem" data-clampable><Content /></div>
-            {(p.data.url || p.data.contact_email) && (
+            {(lab || (isOpen && (p.data.url || p.data.contact_email))) && (
               <div class="links">
-                {p.data.url && <a href={p.data.url}>How to apply</a>}
-                {p.data.contact_email && <a href={`mailto:${p.data.contact_email}`}>Contact</a>}
+                {isOpen && p.data.url && <a href={p.data.url}>How to apply</a>}
+                {isOpen && p.data.contact_email && <a href={`mailto:${p.data.contact_email}`}>Contact</a>}
+                {lab && <a href={url(`labs/#lab-${lab.id}`)}>Lab profile</a>}
               </div>
             )}
           </div>
@@ -108,11 +99,15 @@ const showFilters = open.length >= 3;
   <ExpandCards />
 
   <p class="small muted" style="margin-top:2.5rem">
-    Interested in a collaboration? Visit the <a href={url('labs/')}>labs page</a> to learn about research interests and collaboration requests.
+    Member and affiliate labs can <a href={forms.position}>post a position</a> with a free GitHub account
+    {network.contact_email && <> or <a href={`mailto:${network.contact_email}?subject=${encodeURIComponent('[Position] New opening')}`}>email the listing</a> to the coordinators</>}.
+    A coordinator reviews each submission before publication.
   </p>
 </Base>
 
 <script>
+  import { matchesSearch } from '../../lib/search';
+
   const list = document.getElementById('position-list');
   const summary = document.getElementById('filter-summary');
   const empty = document.getElementById('no-results');
@@ -129,8 +124,8 @@ const showFilters = open.length >= 3;
     const rows = list.querySelectorAll<HTMLElement>('.row');
     rows.forEach((row) => {
       const ok =
-        (!q || (row.dataset.text ?? '').includes(q)) &&
-        (!r || row.dataset.rank === r) &&
+        matchesSearch(row.dataset.text ?? '', q) &&
+        (!r || row.dataset.rank?.split(' ').includes(r)) &&
         (!c || row.dataset.city === c);
       row.hidden = !ok;
       if (ok) shown += 1;
@@ -145,6 +140,9 @@ const showFilters = open.length >= 3;
   if (text && params.get('q')) text.value = params.get('q') ?? '';
   if (rank && params.get('rank')) rank.value = params.get('rank') ?? '';
   if (city && params.get('city')) city.value = params.get('city') ?? '';
+  // Keep deep links usable even when a short list normally hides its filters.
+  const filters = document.getElementById('position-filters');
+  if (filters && (text?.value || rank?.value || city?.value)) filters.hidden = false;
 
   for (const el of [text, rank, city]) el?.addEventListener('input', apply);
   apply();

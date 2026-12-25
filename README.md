@@ -33,7 +33,7 @@ events, open positions and network news. Anyone can suggest a speaker.
 | I want to… | How |
 |---|---|
 | List my lab | [GitHub form or email template](https://xbtinchina.github.io/Greater-bay-CCN-association/join/) |
-| Suggest a speaker | [Speaker nomination](https://github.com/XBTinChina/Greater-bay-CCN-association/issues/new?template=speaker-nomination.yml) |
+| Offer a talk or suggest a speaker | [Email the seminar coordinator or nominate publicly](https://xbtinchina.github.io/Greater-bay-CCN-association/events/#speak) |
 | Receive news and announcements | [Newsletter signup](https://buttondown.com/gba-ccn) |
 | Announce a seminar, workshop or summer school | [Event form](https://github.com/XBTinChina/Greater-bay-CCN-association/issues/new?template=event.yml) |
 | Share a resource | [Resource submission form](https://github.com/XBTinChina/Greater-bay-CCN-association/issues/new?template=tutorial.yml) |
@@ -48,8 +48,7 @@ The GitHub forms need a free GitHub account. Lab applications can also be sent
 by email using the Join page. It prepares an email draft for you to check and send
 in your email app, with a copy option if needed; the website does not send or store
 your completed template. For help with other submissions, ask a colleague to submit
-with your permission, or contact a coordinator listed on the
-[About page](https://xbtinchina.github.io/Greater-bay-CCN-association/about/).
+with your permission, or [contact a coordinator](https://xbtinchina.github.io/Greater-bay-CCN-association/about/#contact).
 GitHub issues are public, including speaker nominations. Include only information
 you are comfortable sharing publicly.
 
@@ -146,10 +145,11 @@ The site has no application database or visitor accounts.
   `src/assets/brand/neural-tides.webp`, and the regional map is in
   `public/greater-bay-area.svg`. The map records its source attribution.
   `npm run build` runs `scripts/blue-hour-brand.mjs` to generate icons and the sharing card.
-- **Contact routes:** lab application emails go to the coordinator whose role is
-  `Membership` in `data/network.yml`. The general `contact_email` remains separate
-  and enables email speaker nominations. `mailing_list_url` supplies the newsletter
-  signup link. Email correspondence is separate from public GitHub issues.
+- **Contact routes** use the `Membership` and `Seminars` roles in `data/network.yml`
+  for applications and speaker enquiries respectively. The general `contact_email`
+  is the fallback. `mailing_list_url` supplies the newsletter signup link.
+- **Resources** returns to the main menu automatically when a non-draft entry
+  is available. The page and submission form remain accessible by direct link.
 - **Validation:** schemas in `src/content.config.ts` check required fields, dates
   and allowed values. Review the content as well; a successful build does not
   establish that every statement or link is correct.
@@ -190,6 +190,8 @@ npm ci
 npm run dev      # http://localhost:4321/Greater-bay-CCN-association/
 npm run build    # build and validate content
 node scripts/test-intake.mjs
+node scripts/test-lab-email.mjs
+node --experimental-strip-types scripts/test-directory.mjs
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for editing conventions.

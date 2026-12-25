@@ -78,35 +78,31 @@ const enc = encodeURIComponent;
 const mailto = (subject: string, body: string) =>
   network.contact_email ? `mailto:${network.contact_email}?subject=${enc(subject)}&body=${enc(body)}` : '';
 
-const membershipCoordinator = network.coordinators.find((person) => person.role.toLowerCase() === 'membership');
-export const membershipContact = {
-  name: membershipCoordinator?.name || 'the coordinators',
-  email: membershipCoordinator?.email || network.contact_email,
-};
-export const labApplicationSubject = `[Lab] Joining the ${network.short_name}`;
+function contactFor(role: string) {
+  const person = network.coordinators.find((c) => c.role.toLowerCase() === role && c.email);
+  return {
+    name: person?.name ?? 'the coordinators',
+    email: person?.email || network.contact_email,
+  };
+}
 
-const NOMINATE_TEMPLATE = `Nominee:
-Affiliation:
-Web page:
-Why this speaker, in one line:
-Suggested host lab (optional):
-Would you host the talk yourself? (yes/no)
-If yes, the earliest month you could host (there are twelve slots a year, one a month):`;
+export const membershipContact = contactFor('membership');
+export const seminarContact = contactFor('seminars');
+export const labApplicationSubject = `[Lab] Joining the ${network.short_name}`;
 
 const FOLLOW_TEMPLATE = `Please add me to the announcement list.
 Name:
 Institution:
 Role (faculty, postdoc, student, other):`;
 
-/**
- * Lab applications go to the membership coordinator. Other email routes use
- * contact_email; newsletter links prefer the configured subscription page.
- */
+/** Lab and seminar enquiries go to the relevant coordinator when available. */
 export const routes = {
   joinEmail: membershipContact.email
     ? labApplicationMailto(membershipContact.email, labApplicationSubject, labApplicationBody())
     : '',
-  nominateEmail: mailto(`[Speaker] Nomination for the ${network.short_name}`, NOMINATE_TEMPLATE),
+  nominateEmail: seminarContact.email
+    ? `mailto:${seminarContact.email}?subject=${enc(`${network.acronym} seminar enquiry`)}`
+    : '',
   followEmail: mailto('Announcement list', FOLLOW_TEMPLATE),
   /** Subscribe to the newsletter, contact the organisers, or browse events. */
   follow: network.mailing_list_url || mailto('Announcement list', FOLLOW_TEMPLATE) || url('events/'),

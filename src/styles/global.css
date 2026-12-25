@@ -864,6 +864,14 @@ main.home-page {
   margin-left: 0.4rem;
 }
 
+/* Direct links from a listing may land halfway down a shuffled directory. */
+.lab:target,
+#position-list > .row:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.lab[id], #position-list > .row, #contact, #speak { scroll-margin-top: 1.5rem; }
+
 /* ------------------------------------------------------------- filters */
 
 .filters {
@@ -899,6 +907,7 @@ main.home-page {
   outline-offset: 2px;
   border-color: var(--ink);
 }
+#position-filters[hidden] + .filter-summary { display: none; }
 .filter-summary {
   color: var(--muted);
   font-size: 0.85rem;
@@ -984,57 +993,6 @@ main.home-page {
   --chip-ink: #485423;
   --chip-soft: #edf2d7;
   --chip-line: #9da67f;
-}
-
-/* The addresses fold away behind a disclosure, which is a <details> rather
-   than a script: it opens with no JavaScript, is a button to the keyboard and
-   to a screen reader for free, and keeps three mailto links from crowding the
-   list. It hides them from a reader, not from a harvester — the addresses are
-   in the HTML either way. */
-.contacts {
-  margin: 1.4rem 0 0;
-}
-.contacts > summary {
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  color: var(--toggle);
-  font-size: 0.9rem;
-  font-weight: 600;
-  list-style: none;
-}
-.contacts > summary::-webkit-details-marker {
-  display: none;
-}
-.contacts > summary::before {
-  content: '';
-  display: inline-block;
-  width: 0;
-  height: 0;
-  margin-right: 0.45em;
-  border-left: 0.36em solid currentColor;
-  border-top: 0.28em solid transparent;
-  border-bottom: 0.28em solid transparent;
-  transition: transform 0.15s ease;
-}
-.contacts[open] > summary::before {
-  transform: rotate(90deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .contacts > summary::before {
-    transition: none;
-  }
-}
-.contacts > summary:hover {
-  text-decoration: underline;
-}
-.contacts > summary:focus-visible {
-  outline: 2px solid var(--toggle);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-.contacts .facts {
-  margin: 0.9rem 0 0.4rem;
 }
 
 /* --------------------------------------------------------- definitions */
