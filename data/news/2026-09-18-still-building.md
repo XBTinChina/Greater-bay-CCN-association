@@ -1,6 +1,7 @@
 ---
 title: Still being built, and open to suggestions
 date: 2026-09-18
+draft: true
 ---
 
 The network is still under construction. The roster is filling, the seminar

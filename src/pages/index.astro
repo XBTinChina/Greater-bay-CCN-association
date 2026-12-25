@@ -8,24 +8,20 @@ import GreaterBayMap from '../components/GreaterBayMap.astro';
 import LabCard from '../components/LabCard.astro';
 import Shuffle from '../components/Shuffle.astro';
 import EventRow from '../components/EventRow.astro';
-import { network, routes, founding, slotLine } from '../lib/network';
+import { network, routes, slotLine } from '../lib/network';
 import { url, absolute } from '../lib/url';
 import { publishedLabs, institutionsOf, citiesOf } from '../lib/labs';
 import { GBA_CITIES } from '../lib/taxonomy';
 import { publishedEvents, isUpcoming, byDateAsc, byDateDesc, formatDate, formatWhen, ymd, speakerLine } from '../lib/events';
 
 const labs = await publishedLabs();
-const members = labs.filter((l) => l.data.tier === 'member');
-const institutions = institutionsOf(members);
-// Two different claims, so two different lists. The regional section lists
-// the network covers, which is every Greater Bay Area city whether or not a lab
-// has joined from it yet: a PI in Foshan should see Foshan and know they
-// qualify. The founding note below states where labs actually are, so it reads
-// off the roster and cannot name a city with no lab in it.
+// Match the lab directory, including both member and affiliate labs.
+const institutions = institutionsOf(labs);
+const cities = citiesOf(labs);
+// The map covers the entire region, including cities without a participating lab.
 // A no-break space before each separator keeps the "·" with the city it
 // follows, so a wrapped line never opens on a stray dot.
 const cityLine = (GBA_CITIES as readonly string[]).join('\u00A0· ');
-const cities = citiesOf(members);
 // en-GB, not en: the rest of the site is British-spelled, and en would add a
 // serial comma ("Hong Kong, Macau, and Zhuhai").
 const citySentence = new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(cities);
@@ -59,6 +55,7 @@ const jsonld = {
   '@type': 'Organization',
   name: network.name,
   alternateName: [network.acronym, network.short_name, network.name_native].filter(Boolean),
+  foundingDate: String(network.founded),
   url: absolute(''),
   logo: absolute('logo.svg'),
   description: network.tagline,
@@ -71,7 +68,7 @@ const jsonld = {
 <Base hideBanner home jsonld={jsonld}>
   <section class="home-hero" aria-labelledby="network-title">
     <div class="home-intro">
-      <p class="worldwide-welcome">Open to the world</p>
+      <p class="home-established">Established in {network.founded}</p>
       <h1 id="network-title" class="network-title">
         {titleParts ? (
           <>
@@ -83,6 +80,12 @@ const jsonld = {
       </h1>
       <p class="home-slogan">Brains. Models. <em>People.</em></p>
       <p class="home-description"><strong>We welcome researchers from the Greater Bay Area and around the world.</strong> Labs outside the region can <a href={url('join/')}>join as affiliates</a>.</p>
+      <section class="stats" aria-label="Network at a glance">
+        <div class="stat"><div class="n">{labs.length}</div><div class="l">{plural(labs.length, 'lab', 'labs')}</div></div>
+        <div class="stat"><div class="n">{institutions.length}</div><div class="l">{plural(institutions.length, 'institution', 'institutions')}</div></div>
+        <div class="stat"><div class="n">{cities.length}</div><div class="l">{plural(cities.length, 'city', 'cities')}</div></div>
+        <div class="stat"><div class="n">{talksHeld}</div><div class="l">{plural(talksHeld, 'seminar held', 'seminars held')}</div></div>
+      </section>
       <div class="actions">
         <a class="btn primary" href={url('events/')}>Explore seminars ↗</a>
         <a class="btn" href={routes.follow} aria-describedby={network.mailing_list_url ? 'newsletter-description' : undefined}>{network.mailing_list_url ? 'Subscribe to newsletter' : 'Follow the seminars'}</a>
@@ -136,7 +139,7 @@ const jsonld = {
         <p class="network-description">Our network connects labs in the Greater Bay Area and beyond that study brains, behaviour and intelligent systems. We bring together computational modelling, experimental neuroscience, psychology and machine intelligence so researchers can share methods and learn from one another.</p>
         <p class="network-description">Through seminars and shared learning resources, we help people meet colleagues beyond their own lab. Students, research staff, postdocs and faculty are welcome, whether you are new to the field or have worked in it for many years. Join a seminar, ask a question, share an approach or explore a collaboration.</p>
         {network.name_native && <p class="network-native" lang="zh">{network.name_native}</p>}
-        <p class="network-cities">{cityLine}</p>
+        <p class="network-cities"><strong>Greater Bay Area</strong><br />{cityLine}</p>
         <div class="network-links">
           <a class="btn primary" href={url('join/')}>Join as a lab ↗</a>
           <a class="btn" href={url('about/')}>About the network →</a>
@@ -145,15 +148,6 @@ const jsonld = {
       </div>
       <GreaterBayMap class="network-map" />
     </section>
-
-    {!founding && (
-      <section class="stats" aria-label="Network at a glance">
-        <div class="stat"><div class="n">{members.length}</div><div class="l">{plural(members.length, 'member lab', 'member labs')}</div></div>
-        <div class="stat"><div class="n">{institutions.length}</div><div class="l">{plural(institutions.length, 'institution', 'institutions')}</div></div>
-        <div class="stat"><div class="n">{cities.length}</div><div class="l">{plural(cities.length, 'city', 'cities')}</div></div>
-        <div class="stat"><div class="n">{talksHeld}</div><div class="l">{plural(talksHeld, 'seminar held', 'seminars held')}</div></div>
-      </section>
-    )}
 
     <section class="home-labs" aria-labelledby="participating-labs">
       <div class="section-head">
@@ -171,8 +165,8 @@ const jsonld = {
       ) : (
         <p class="quiet">No labs are listed yet. <a href={url('join/')}>Add your lab.</a></p>
       )}
-      {founding && cities.length > 0 && (
-        <p class="small muted founding-note">Member labs are in {citySentence}. Affiliate labs from around the world are welcome.</p>
+      {cities.length > 0 && (
+        <p class="small muted lab-locations">Our member and affiliate labs are based in {citySentence}.</p>
       )}
     </section>
 

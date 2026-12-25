@@ -7,8 +7,8 @@ short_name: GBA-CCN Network
 acronym: GBA-CCN
 name_native: 粤港澳大湾区计算神经科学与认知神经科学网络
 
-# founding: hides the homepage counters while labs help develop the network.
-# active: shows the homepage counters; change when the founding labs agree.
+# The stage controls charter and coordination notes on About and Join.
+# The homepage shows the founding year and published totals at either stage.
 # seminar.proposed separately controls whether the usual slot is proposed.
 stage: founding
 
