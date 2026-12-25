@@ -210,7 +210,7 @@ Location: `data/network.yml`, one file edited by coordinators and parsed once at
 | short_name | text | Yes | |
 | acronym | text | Yes | |
 | name_native | text | No | |
-| stage | founding or active | No, default founding | Controls founding-stage wording and homepage statistics |
+| stage | founding or active | No, default founding | Controls charter and coordination notes on About and Join |
 | tagline | text | Yes | |
 | tagline_native | text | No | |
 | pitch | text | No | Short description of how the network works |

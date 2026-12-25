@@ -9,7 +9,7 @@ postdocs, faculty and other interested participants are welcome.
 
 **Website:** <https://xbtinchina.github.io/Greater-bay-CCN-association/>
 
-**The network is in its founding stage.** Participating labs can help develop
+**Established in 2026, GBA-CCN welcomes new labs.** Participating labs can help develop
 the programme and review the draft charter. The usual seminar slot is the
 second Friday of each month. Check each event page for its confirmed date and time.
 
@@ -135,8 +135,10 @@ The site uses [Astro](https://astro.build) and is published to GitHub Pages by
 GitHub Actions. Public pages are generated from `data/` and `docs/` at build time.
 The site has no application database or visitor accounts.
 
-- **Founding stage:** `stage: founding` in `data/network.yml` hides the homepage
-  counters. `seminar.proposed` separately controls whether the usual seminar
+- **Homepage totals:** published member and affiliate labs count towards the lab,
+  institution and city totals. The seminar count includes only past seminars.
+- **Founding stage:** `stage: founding` in `data/network.yml` keeps the draft
+  charter notices on About and Join. `seminar.proposed` controls whether the usual seminar
   slot is described as proposed. Set the stage to `active` when the founding
   labs agree that the network is ready, and review the status banner at the same time.
 - **Visual assets:** site colours are in `src/styles/global.css`. The header mark

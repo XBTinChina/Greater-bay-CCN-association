@@ -27,7 +27,7 @@ main.home-page {
   line-height: 1.5;
   text-transform: uppercase;
 }
-.worldwide-welcome {
+.home-established {
   display: inline-block;
   max-width: 100%;
   margin: 0 0 1.5rem;
@@ -278,7 +278,7 @@ main.home-page {
 .home-labs .section-head h2, .home-labs .section-head a { margin-top: 0; }
 .home-labs .home-eyebrow { color: var(--accent); margin-bottom: 0.8rem; }
 .home-labs .lab { background: #f5eeff; border-radius: 0; }
-.founding-note { margin-top: 1rem; }
+.lab-locations { margin-top: 1rem; }
 
 @media (min-width: 1600px) {
   .home-hero { border-left: 1px solid var(--line); }
