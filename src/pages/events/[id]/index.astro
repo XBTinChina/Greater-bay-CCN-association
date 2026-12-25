@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import { network } from '../../../lib/network';
+import { network, seminarContact } from '../../../lib/network';
 import { url, absolute } from '../../../lib/url';
 import { formatWhen, speakerLine, isUpcoming, eventStart, eventEnd, type EventEntry } from '../../../lib/events';
 import { labName, publishedLab } from '../../../lib/labs';
@@ -81,8 +81,10 @@ const jsonld = {
       <dd>
         {d.location_url ? <a href={d.location_url}>{d.location}</a> : d.location}
         {d.platform && ` · ${d.platform}`}
-        {upcoming && !d.location_url && d.location.toLowerCase().includes('online') && (
-          <span class="muted small"> · organisers share the meeting link with participants</span>
+        {upcoming && online && !d.location_url && !d.registration_url && (
+          <span class="muted small">
+            {' · '}<a href={seminarContact.email ? `mailto:${seminarContact.email}?subject=${encodeURIComponent(`Joining ${d.title}`)}` : url('about/#contact')}>Ask how to join</a>
+          </span>
         )}
       </dd>
       {host && (

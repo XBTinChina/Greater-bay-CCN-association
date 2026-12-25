@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import EventRow from '../../components/EventRow.astro';
-import { network, forms, routes, slotLine } from '../../lib/network';
+import { network, forms, routes, seminarContact, slotLine } from '../../lib/network';
 import { url } from '../../lib/url';
 import { publishedEvents, isUpcoming, byDateAsc, byDateDesc } from '../../lib/events';
 
@@ -19,25 +19,41 @@ for (const e of past) {
 <Base title="Seminars and events" description="Upcoming and past seminars and regional events, with recordings where available.">
   <h1>Seminars and events</h1>
   <p class="lead">
-    Seminars and other regional events. {slotLine}, usually on {network.seminar.platform}.
-    Check each event page for its confirmed date, time and joining instructions.
-    Organisers share any private access details directly with participants.
+    Everyone is welcome. We usually meet on {network.seminar.platform}.
+    {slotLine}. Check each event page for the confirmed time and how to join.
   </p>
   <div class="actions" style="margin-top:0.5rem">
     <a class="btn small" href={routes.follow}>{network.mailing_list_url ? 'Subscribe to newsletter' : 'Follow the seminars'}</a>
-    <a class="btn small" href={routes.nominateEmail || forms.nomination}>Nominate a speaker</a>
-    <a class="btn small" href={forms.event}>Propose an event</a>
-    <a class="btn small" href={url('docs/speaker-kit/')}>For speakers</a>
+    <a class="btn small" href="#speak">Propose a talk</a>
+    <a class="btn small" href={forms.event}>List a confirmed event</a>
   </div>
 
-  <h2 id="upcoming">Upcoming</h2>
   {upcoming.length > 0 ? (
-    <ul class="rows">
-      {upcoming.map((e, i) => <EventRow event={e} featured={i === 0} />)}
-    </ul>
+    <>
+      <h2 id="upcoming">Upcoming</h2>
+      <ul class="rows">
+        {upcoming.map((e, i) => <EventRow event={e} featured={i === 0} />)}
+      </ul>
+    </>
   ) : (
-    <p class="quiet">No upcoming events are listed. New events will appear here when they are confirmed.</p>
+    <p class="small muted" id="upcoming" style="margin-top:1rem">
+      We’ll post the next date here once it’s confirmed.
+      {past.length > 0 && <> <a href="#past">Browse past events →</a></>}
+    </p>
   )}
+
+  <h2 id="speak">Give a talk or suggest a speaker</h2>
+  <p class="prose">
+    {routes.nominateEmail && (
+      <>To propose a talk or recommend a colleague privately, email {seminarContact.name} at{' '}
+        <a href={routes.nominateEmail}>{seminarContact.email}</a> with a few lines about the research.{' '}</>
+    )}
+    Anyone can <a href={forms.nomination}>nominate a speaker publicly on GitHub</a>.
+  </p>
+  <p class="prose">
+    Students and postdocs can also ask about a 15-minute opening talk at selected seminars.
+    The <a href={url('docs/speaker-kit/')}>speaker guide</a> covers the audience, format and recording options.
+  </p>
 
   <h2 id="past">Past</h2>
   {past.length === 0 && <p class="muted">No past events yet.</p>}

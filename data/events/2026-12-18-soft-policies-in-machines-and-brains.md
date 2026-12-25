@@ -1,5 +1,6 @@
 ---
 title: Soft Policies in Machines and Brains
+question: When can a little randomness help brains and machines make better decisions?
 type: seminar
 date: 2026-12-18
 start: "16:00"

@@ -11,26 +11,25 @@ import EventRow from '../components/EventRow.astro';
 import { network, routes, slotLine } from '../lib/network';
 import { url, absolute } from '../lib/url';
 import { publishedLabs, institutionsOf, citiesOf } from '../lib/labs';
-import { GBA_CITIES } from '../lib/taxonomy';
 import { publishedEvents, isUpcoming, byDateAsc, byDateDesc, formatDate, formatWhen, ymd, speakerLine } from '../lib/events';
 
 const labs = await publishedLabs();
 // Match the lab directory, including both member and affiliate labs.
 const institutions = institutionsOf(labs);
 const cities = citiesOf(labs);
-// The map covers the entire region, including cities without a participating lab.
-// A no-break space before each separator keeps the "·" with the city it
-// follows, so a wrapped line never opens on a stray dot.
-const cityLine = (GBA_CITIES as readonly string[]).join('\u00A0· ');
-// en-GB, not en: the rest of the site is British-spelled, and en would add a
-// serial comma ("Hong Kong, Macau, and Zhuhai").
-const citySentence = new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(cities);
+const memberCities = citiesOf(labs.filter((lab) => lab.data.tier === 'member'));
+const affiliateCities = citiesOf(labs.filter((lab) => lab.data.tier === 'affiliate'));
+const cityList = new Intl.ListFormat('en-GB');
 
 const events = await publishedEvents();
-const upcoming = events.filter((e) => isUpcoming(e)).sort(byDateAsc);
-const nextEvent = upcoming[0];
-const past = events.filter((e) => !isUpcoming(e)).sort(byDateDesc);
-const talksHeld = past.filter((e) => e.data.type === 'seminar').length;
+const now = new Date();
+const upcoming = events.filter((e) => isUpcoming(e, now)).sort(byDateAsc);
+const past = events.filter((e) => !isUpcoming(e, now)).sort(byDateDesc);
+const pastSeminars = past.filter((e) => e.data.type === 'seminar');
+const talksHeld = pastSeminars.length;
+const nextEvent = upcoming.find((e) => e.data.type === 'seminar');
+const latest = pastSeminars[0];
+const otherEvents = upcoming.filter((e) => e !== nextEvent);
 const recentSpeakers = past.filter((e) => e.data.speaker).slice(0, 6);
 
 // Every lab is rendered, and CSS shows only the first HOME_LABS of them. The
@@ -79,7 +78,10 @@ const jsonld = {
         ) : network.name}
       </h1>
       <p class="home-slogan">Brains. Models. <em>People.</em></p>
-      <p class="home-description"><strong>We welcome researchers from the Greater Bay Area and around the world.</strong> Labs outside the region can <a href={url('join/')}>join as affiliates</a>.</p>
+      <p class="home-description">
+        Meet researchers across the Greater Bay Area. Find collaborators, <a href={url('events/')}>attend a seminar</a> or share your work.
+        Participation is free and open to everyone.
+      </p>
       <section class="stats" aria-label="Network at a glance">
         <div class="stat"><div class="n">{labs.length}</div><div class="l">{plural(labs.length, 'lab', 'labs')}</div></div>
         <div class="stat"><div class="n">{institutions.length}</div><div class="l">{plural(institutions.length, 'institution', 'institutions')}</div></div>
@@ -87,10 +89,10 @@ const jsonld = {
         <div class="stat"><div class="n">{talksHeld}</div><div class="l">{plural(talksHeld, 'seminar held', 'seminars held')}</div></div>
       </section>
       <div class="actions">
-        <a class="btn primary" href={url('events/')}>Explore seminars ↗</a>
-        <a class="btn" href={routes.follow} aria-describedby={network.mailing_list_url ? 'newsletter-description' : undefined}>{network.mailing_list_url ? 'Subscribe to newsletter' : 'Follow the seminars'}</a>
+        <a class="btn primary" href={url('labs/')}>Explore labs ↗</a>
+        <a class="btn" href={url('join/')}>Join as a lab ↗</a>
       </div>
-      {network.mailing_list_url && <p id="newsletter-description" class="home-newsletter">Get seminars, events, open positions and network news in your inbox.</p>}
+      {network.mailing_list_url && <p class="home-newsletter"><a href={routes.follow}>Subscribe to the newsletter</a> for seminars, openings and news.</p>}
     </div>
     <div class="home-feature">
       <div class="signal-art" aria-hidden="true">
@@ -98,7 +100,9 @@ const jsonld = {
       </div>
       <section class="next-event" aria-labelledby="next-event-label">
         <div class="next-event-copy">
-          <p id="next-event-label" class="home-eyebrow"><span>{nextEvent ? `Next ${nextEvent.data.type}` : 'Seminar series'}</span></p>
+          <p id="next-event-label" class="home-eyebrow">
+            <span>{nextEvent ? 'Next seminar' : latest ? `Latest seminar · ${formatDate(latest.data.date, { weekday: undefined })}` : 'Seminar series'}</span>
+          </p>
           {nextEvent ? (
             <>
               <h2><a href={url(`events/${nextEvent.id}/`)}>{nextEvent.data.title}</a></h2>
@@ -106,10 +110,16 @@ const jsonld = {
               <p class="event-details">{formatWhen(nextEvent)}</p>
               <a class="event-link" href={url(`events/${nextEvent.id}/`)}>View event →</a>
             </>
+          ) : latest ? (
+            <>
+              <h2>{latest.data.question ?? latest.data.title}</h2>
+              {latest.data.speaker && <p class="event-speaker">{latest.data.speaker} {latest.data.speaker_native}</p>}
+              <a class="event-link" href={url(`events/${latest.id}/`)}>{latest.data.question ? latest.data.title : 'Seminar details'} →</a>
+            </>
           ) : (
             <>
-              <h2>The next conversation starts here.</h2>
-              <p class="event-details">{slotLine}. The next speaker will be announced here.</p>
+              <h2>Join a seminar</h2>
+              <p class="event-details">{slotLine}.</p>
               <a class="event-link" href={routes.follow}>Follow the seminars →</a>
             </>
           )}
@@ -127,8 +137,8 @@ const jsonld = {
   <section class="community-strip" aria-label="Explore the community">
     <p class="community-audience">For students,<br />research staff,<br />postdocs and faculty.</p>
     <a href={url('labs/')}><strong>Meet the labs <span>↗</span></strong><span>Discover research across the region.</span></a>
-    <a href={url('events/')}><strong>Join the conversation <span>↗</span></strong><span>Ask questions and share ideas.</span></a>
-    <a href={url('positions/')}><strong>Find opportunities <span>↗</span></strong><span>Find openings across the network.</span></a>
+    <a href={url('events/#speak')}><strong>Give a talk <span>↗</span></strong><span>Share your research at a seminar.</span></a>
+    <a href={url('positions/')}><strong>Find opportunities <span>↗</span></strong><span>Browse openings across the network.</span></a>
   </section>
 
   <div class="home-content">
@@ -136,14 +146,13 @@ const jsonld = {
       <div class="network-overview-copy">
         <p class="home-eyebrow">01 / Across the bay</p>
         <h2 id="across-the-bay">Different labs.<br />A shared conversation.</h2>
-        <p class="network-description">Our network connects labs in the Greater Bay Area and beyond that study brains, behaviour and intelligent systems. We bring together computational modelling, experimental neuroscience, psychology and machine intelligence so researchers can share methods and learn from one another.</p>
-        <p class="network-description">Through seminars and shared learning resources, we help people meet colleagues beyond their own lab. Students, research staff, postdocs and faculty are welcome, whether you are new to the field or have worked in it for many years. Join a seminar, ask a question, share an approach or explore a collaboration.</p>
+        <p class="network-description">Our labs use experiments and computational models to study brains and behaviour. At our <a href={url('events/')}>online seminars</a>, you can ask questions in English, Cantonese or Mandarin. You’re welcome even if your lab hasn’t joined.</p>
         {network.name_native && <p class="network-native" lang="zh">{network.name_native}</p>}
-        <p class="network-cities"><strong>Greater Bay Area</strong><br />{cityLine}</p>
+        {memberCities.length > 0 && <p class="network-cities"><strong>Member labs</strong><br />{cityList.format(memberCities)}</p>}
+        {affiliateCities.length > 0 && <p class="network-cities"><strong>Affiliate labs</strong><br />{cityList.format(affiliateCities)}</p>}
         <div class="network-links">
-          <a class="btn primary" href={url('join/')}>Join as a lab ↗</a>
           <a class="btn" href={url('about/')}>About the network →</a>
-          <span>No fees · All career stages welcome</span>
+          <a class="btn" href={url('about/#contact')}>Contact us →</a>
         </div>
       </div>
       <GreaterBayMap class="network-map" />
@@ -165,15 +174,12 @@ const jsonld = {
       ) : (
         <p class="quiet">No labs are listed yet. <a href={url('join/')}>Add your lab.</a></p>
       )}
-      {cities.length > 0 && (
-        <p class="small muted lab-locations">Our member and affiliate labs are based in {citySentence}.</p>
-      )}
     </section>
 
-    {upcoming.length > 1 && (
+    {otherEvents.length > 0 && (
       <section class="home-more-events" aria-labelledby="more-events">
-        <div class="section-head"><h2 id="more-events">More upcoming events</h2><a href={url('events/')}>All events →</a></div>
-        <ul class="rows">{upcoming.slice(1, 3).map((event) => <EventRow event={event} />)}</ul>
+        <div class="section-head"><h2 id="more-events">{nextEvent ? 'More upcoming events' : 'Upcoming events'}</h2><a href={url('events/')}>All events →</a></div>
+        <ul class="rows">{otherEvents.slice(0, 2).map((event) => <EventRow event={event} />)}</ul>
       </section>
     )}
 

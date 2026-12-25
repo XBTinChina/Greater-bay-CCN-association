@@ -42,7 +42,7 @@ Location: `data/labs/<pi-name>.yml`. Member labs must be in a Greater Bay Area c
 | photo | file name | No | Lowercase-with-hyphens plus .webp, .jpg, .jpeg or .png |
 | keywords | list of text | Yes | 1 to 8 items, none empty |
 | description | text | No | At most 700 characters |
-| looking_for | text | No | At most 300 characters |
+| looking_for | text | No | Up to 300 characters of searchable recruitment or collaboration interests. Advertise specific openings separately in Positions. |
 | joined | date | Yes | Entry date; form submissions use the issue creation date |
 
 Minimal complete example:
@@ -64,6 +64,7 @@ Location: `data/events/YYYY-MM-DD-slug.md`; the id is the whole name without `.m
 | --- | --- | --- | --- |
 | title | text | Yes | Quote it if it contains a colon |
 | type | seminar, workshop, summer-school, hackathon, journal-club or other | No, default seminar | |
+| question | text | No | A research question in plain language, up to 160 characters. Between seminars the homepage features the latest seminar using its question or title. |
 | date | date | Yes | First day |
 | end_date | date | No | Multi-day events; must not be before date |
 | start | time | No | |
@@ -135,7 +136,7 @@ Location: `data/positions/<slug>.md`. The body describes the project and how to 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | title | text | Yes | |
-| type | phd, postdoc, research-assistant, faculty, internship or other | No, default other | |
+| type | phd, postdoc, research-assistant, faculty, internship or other | No, default other | For a combined advert, use a list such as `[phd, postdoc]`. |
 | lab | text | No | Id of a file in data/labs/ |
 | pi | text | No | |
 | institution | text | Yes | |
@@ -217,11 +218,11 @@ Location: `data/network.yml`, one file edited by coordinators and parsed once at
 | mission | text | Yes | |
 | status_banner | text | No | Optional notice; plain HTML allowed; omitted on pages that hide the banner |
 | founded | whole number | Yes | Year |
-| contact_email | email or empty | No, default empty | General contact; lab applications use the Membership coordinator's email first |
+| contact_email | email or empty | No, default empty | Fallback for lab and seminar enquiries when the relevant coordinator has no public email |
 | mailing_list_url | URL or empty | No, default empty | Optional newsletter subscription page |
 | repo_url | URL | Yes | Builds the issue-form links |
 | seminar | object | Yes | Required: slot, platform. Optional: proposed (yes/no, default false), fallback_platform, recording_note |
-| coordinators | list of people | No, default empty | Required: name, institution, role (at most 30 characters). Optional: name_native, role_detail, url, email. The Membership coordinator's email receives lab applications |
+| coordinators | list of people | No, default empty | Each needs a name, institution and role (at most 30 characters). Optional fields include name_native, role_detail, url and email. Use the roles Membership for lab applications and Seminars for talk enquiries. |
 | host_institutions | list of text | No, default empty | |
 
 A minimal file has name, short_name, acronym, tagline, mission, founded, repo_url and a seminar block with slot and platform.
@@ -246,6 +247,8 @@ A lab photo is a square head-and-shoulders image at `public/photos/<lab-id>.webp
 
 ## Dates, times and the weekly rebuild
 
-All times are Hong Kong Time (UTC+8, no daylight saving). An event ends at `end` on its last day. An event with a `start` but no `end` or `end_date` ends one hour after it starts; otherwise, with no `end`, it ends at the end of its last day. It counts as upcoming until then. A position is listed until one day after `expires`, or after `deadline` if there is no expiry; with neither it stays until removed.
+All times are Hong Kong Time (UTC+8, no daylight saving). An event ends at `end` on its last day. An event with a `start` but no `end` or `end_date` ends one hour after it starts; otherwise, with no `end`, it ends at the end of its last day. It counts as upcoming until then.
+
+A position stays listed through `expires` or, if absent, through `deadline`. With neither date it stays until removed. Set `lab` to link a listing to its lab profile. After the deadline the lab card stops advertising the opening, even if a later removal date keeps the listing visible on Opportunities.
 
 These lists are computed at build time. The site rebuilds after merged changes and every Monday. An event may therefore remain under upcoming, or an expired position may remain visible, until the next build. The [events](../../events/) and [positions](../../positions/) pages refresh together.

@@ -1,28 +1,35 @@
 ---
 import type { LabEntry } from '../lib/labs';
 import { labName, initials, institutionShort } from '../lib/labs';
+import { positionLabels, type PositionEntry } from '../lib/positions';
 import { url } from '../lib/url';
 
 interface Props {
   lab: LabEntry;
+  openings?: PositionEntry[];
   /** Home-page variant: name, place and three topics; no description or links. */
   compact?: boolean;
 }
-const { lab, compact = false } = Astro.props;
+const { lab, openings = [], compact = false } = Astro.props;
 const d = lab.data;
 const name = labName(lab);
 const topics = compact ? d.keywords.slice(0, 3) : d.keywords;
+// Keep the submitted note as plain text, linking only complete HTTPS URLs.
+const note = d.looking_for?.split(/(https:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])/g) ?? [];
 ---
 
 <article
+  id={compact ? undefined : `lab-${lab.id}`}
   class="lab"
   data-expandable
   data-city={d.city}
   data-institution={d.institution}
   data-tier={d.tier}
-  data-text={[d.pi, d.pi_native ?? '', name, d.institution, d.department ?? '', d.description ?? '', ...d.keywords]
-    .join(' ')
-    .toLowerCase()}
+  data-text={compact ? undefined : [
+    d.pi, d.pi_native, name, d.institution, d.institution_short, d.city, d.department,
+    d.description, ...d.keywords, d.looking_for && `Looking for ${d.looking_for}`,
+    ...openings.map((p) => `${positionLabels(p)} ${p.data.title}`),
+  ].join(' ')}
 >
   {d.photo ? (
     <img class="avatar" src={url(`photos/${d.photo}`)} alt={`Photo of ${d.pi}`} width="52" height="52" loading="lazy" />
@@ -42,10 +49,19 @@ const topics = compact ? d.keywords.slice(0, 3) : d.keywords;
     <div class="topics">{topics.join(' · ')}</div>
     {!compact && d.description && <p class="desc" data-clampable>{d.description}</p>}
     {!compact && d.looking_for && (
-      <p class="desc muted" data-clampable>
-        <strong>Looking for:</strong> {d.looking_for}
+      <p class="desc muted" data-clampable={note.length === 1 ? '' : undefined}>
+        <strong>Looking for:</strong>{' '}
+        {note.map((part) => part.startsWith('https://') && URL.canParse(part)
+          ? <a href={part}>{new URL(part).hostname}</a>
+          : part)}
       </p>
     )}
+    {!compact && openings.map((p) => (
+      <p class="desc">
+        <strong>Advertised opening</strong><br />
+        <a href={url(`positions/#position-${p.id}`)}>{p.data.title}</a>
+      </p>
+    ))}
     {!compact && (d.website || d.orcid || d.profile || d.scholar || d.github || d.email) && (
       <div class="links">
         {d.website && <a href={d.website}>Website</a>}

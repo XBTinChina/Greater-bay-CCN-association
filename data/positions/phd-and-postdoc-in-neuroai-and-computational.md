@@ -2,7 +2,7 @@
 # Created from issue #34 by the intake workflow. Edit this file by pull request.
 
 title: PhD and Postdoc in NeuroAI and Computational Neurolinguistics
-type: phd
+type: [phd, postdoc]
 lab: jixing-li
 pi: Jixing Li
 institution: The Hong Kong Polytechnic University

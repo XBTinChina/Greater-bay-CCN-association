@@ -67,6 +67,7 @@ const events = defineCollection({
     .object({
       title: z.string().min(1),
       type: z.enum(EVENT_TYPES).default('seminar'),
+      question: z.string().min(1).max(160).optional(),
       date: z.coerce.date(),
       end_date: z.coerce.date().optional(),
       start: hhmm.optional(),
@@ -138,7 +139,10 @@ const positions = defineCollection({
   loader: glob({ pattern: '*.md', base: './data/positions' }),
   schema: z.object({
     title: z.string().min(1),
-    type: z.enum(POSITION_TYPES).default('other'),
+    // The intake form supplies one role. A combined advert may list several.
+    type: z.union([z.enum(POSITION_TYPES), z.array(z.enum(POSITION_TYPES)).min(1)])
+      .default('other')
+      .transform((value) => Array.isArray(value) ? [...new Set(value)] : [value]),
     lab: z.string().optional(),
     pi: z.string().optional(),
     institution: z.string().min(1),

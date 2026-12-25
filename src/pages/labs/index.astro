@@ -5,8 +5,10 @@ import Shuffle from '../../components/Shuffle.astro';
 import ExpandCards from '../../components/ExpandCards.astro';
 import { url } from '../../lib/url';
 import { publishedLabs, institutionsOf, citiesOf } from '../../lib/labs';
+import { listedPositions } from '../../lib/positions';
 
-const labs = await publishedLabs();
+const [labs, positions] = await Promise.all([publishedLabs(), listedPositions()]);
+const openings = positions.filter(({ isOpen }) => isOpen).map(({ p }) => p);
 const institutions = institutionsOf(labs);
 // Filters earn their place only once there is something to filter.
 const showFilters = labs.length >= 8;
@@ -19,11 +21,15 @@ const cities = citiesOf(labs);
     {labs.length} {labs.length === 1 ? 'lab' : 'labs'} across {institutions.length}{' '}
     {institutions.length === 1 ? 'institution' : 'institutions'}. <a href={url('join/')}>Add your lab.</a>
   </p>
+  <p class="small muted">
+    “Looking for” describes a lab’s interests in recruitment or collaboration.
+    Contact the lab to check availability or browse <a href={url('positions/')}>advertised openings</a>.
+  </p>
 
   {showFilters && (
     <>
       <form class="filters" id="lab-filters" role="search" aria-label="Filter labs" onsubmit="return false">
-        <input type="search" id="f-text" aria-label="Search labs" placeholder="Search" autocomplete="off" />
+        <input type="search" id="f-text" aria-label="Search labs" placeholder="Name, topic or role" autocomplete="off" />
         <select id="f-city" aria-label="City">
           <option value="">All cities</option>
           {cities.map((c) => <option value={c}>{c}</option>)}
@@ -45,7 +51,7 @@ const cities = citiesOf(labs);
   {labs.length > 0 ? (
     <>
       <div class="lab-grid" id="lab-grid">
-        {labs.map((lab) => <LabCard lab={lab} />)}
+        {labs.map((lab) => <LabCard lab={lab} openings={openings.filter((p) => p.data.lab === lab.id)} />)}
       </div>
       <Shuffle />
       <ExpandCards />
@@ -57,6 +63,8 @@ const cities = citiesOf(labs);
 </Base>
 
 <script>
+  import { matchesSearch } from '../../lib/search';
+
   const grid = document.getElementById('lab-grid');
   const summary = document.getElementById('filter-summary');
   const empty = document.getElementById('no-results');
@@ -75,7 +83,7 @@ const cities = citiesOf(labs);
     const cards = grid.querySelectorAll<HTMLElement>('.lab');
     cards.forEach((card) => {
       const ok =
-        (!q || (card.dataset.text ?? '').includes(q)) &&
+        matchesSearch(card.dataset.text ?? '', q) &&
         (!c || card.dataset.city === c) &&
         (!i || card.dataset.institution === i) &&
         (!t || card.dataset.tier === t);
