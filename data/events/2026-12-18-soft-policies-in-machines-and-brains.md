@@ -9,7 +9,6 @@ speaker_affiliation: Institute of Psychology, Chinese Academy of Sciences
 speaker_url: https://boshenneuro.github.io/
 speaker_photo: bo-shen.webp
 location: Zoom
-location_url: https://cityu.zoom.us/j/85430985888
 poster: false
 ---
 
