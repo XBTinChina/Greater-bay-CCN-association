@@ -5,7 +5,7 @@ audience: coordinators
 order: 55
 ---
 
-Use these templates whenever preparing a GBA-CCN newsletter. This page is the shared reference for coordinators and assistants. The [filled weekly preview](https://github.com/XBTinChina/Greater-bay-CCN-association/blob/main/templates/newsletter/preview.html) illustrates the proposed layout; it is a review draft, not a sent issue.
+Use the same GBA-CCN design for event announcements, weekly updates, monthly summaries, positions and special issues. Buttondown adds the logo, bilingual masthead and common footer to each email. Use `templates/newsletter/buttondown/body.html` for the date, lead and sections. See the [filled weekly example](https://github.com/XBTinChina/Greater-bay-CCN-association/blob/main/templates/newsletter/preview.html) for the visual layout.
 
 ## Design
 
@@ -13,7 +13,7 @@ Use a compact masthead and issue date, one clear lead item, short labelled secti
 
 Keep all four formats light: a compact white masthead with dark text and the existing small logo, a near-white page background and fine borders. Use the newsletter title as live text, with no banner image or reserved image space. Keep a white reading area in a single column about 640 pixels wide, with body text at least 16 pixels and comfortable line spacing. Use pale colour accents for key facts and violet for links. All essential information must remain readable with images blocked.
 
-The HTML preview is self-contained and demonstrates the layout; email-client rendering is not yet verified. Check the sending platform's preview before delivery.
+Keep the bilingual masthead, type sizes, colours and spacing consistent. Special issues can use a photograph or illustration below the issue date. Use a hosted image with descriptive alt text and keep the greeting in live text. Check the actual email preview in Buttondown before delivery.
 
 Use as few words as possible without losing the facts needed to decide whether to click. Make titles clickable; bold dates, deadlines and other deciding facts. Prefer one descriptive link per item over a second “Read more” link to the same page. Add a separate registration or application link only when it serves a different action.
 
@@ -29,18 +29,23 @@ Keep each item to a linked title, essential facts and at most one short sentence
 
 ## How to use
 
-1. Choose a template. Put its subject in Buttondown's subject field, without the `Subject:` label. If a preview-text field is available, put the `Preview text:` line there. Neither label belongs in the body. If there is no preview-text field, omit that line.
-2. Copy the remaining Markdown body without its code fences. Use Markdown mode or apply the headings and links in the rich-text editor. The visual preview is a design reference, not a change to Buttondown's account-wide theme.
-3. Replace every `{placeholder}`; remove unused instructions, fields and sections. Use concise English, with names or titles in other scripts alongside it where helpful.
-4. Use the published event page or recruiting institution's advert as the source. Include the year in dates, the time zone beside event times and timed deadlines, and an end time only when confirmed. Do not invent a closing time for a date-only deadline. If the employer explicitly says “Open until filled”, use that wording instead of “Apply by”.
-5. Match each linked title or action label to its destination. Link event titles to public event pages and use “Register” only for a registration page. For a lead that is not an event, change both the title and its URL. Position links go to the employer's advert or the network's positions list; the website has no individual position pages.
-6. Keep the masthead and common footer. Have a coordinator review the facts, audience, links and preview before sending. A request for a draft does not authorise sending it.
+1. Choose a content outline below. Confirm dates, links and eligibility against the public event page or employer’s advert. Include the year and time zone. Only give an end time if confirmed. Use “Open until filled” only when the employer explicitly says so.
+2. Copy the source of `templates/newsletter/buttondown/body.html` for the issue. Fill the date row and lead, then repeat or remove the section `<div>` as needed. An item consists of a linked `<h3>` and a short paragraph. For a personal greeting, keep the date and heading styles and use ordinary paragraphs in place of the seminar card. Remove unused fields and all braces.
+3. Enter the subject separately. If a preview-text field is available, use it for the short preview sentence. Omit both labels from the email. Paste the filled HTML body in **Markdown mode**. Pasting the outline alone loses the body styling.
+4. Check the **Email** preview at desktop and narrow widths. Look for one logo, one issue date, one contribution invitation and one set of subscription controls. Older issues may already contain their own branding. Start from the shared body to avoid duplicates.
+5. Leave the issue in Draft for coordinator review of the text, links, audience and preview. Sending requires separate approval.
 
-## The shared footer
+## Shared Buttondown settings
 
-The same footer appears in every template: a contribution invitation, stable website links, contact and signup routes, and a short explanation of why the reader receives it. The worldwide welcome belongs in the masthead.
+In [Settings → Email](https://buttondown.com/settings/email), GBA-CCN uses **Classic** and accent colour `#4c17b8`. The matching files are in `templates/newsletter/buttondown/`.
 
-Buttondown adds recipient-specific unsubscribe and subscription-management links. Preserve that automatic footer; never paste a recipient's personal link into a reusable template. The HTML preview shows where those controls belong, without creating fake unsubscribe links. General contact uses the coordinator page rather than assuming replies are monitored.
+| File | Where it goes | Contents |
+|---|---|---|
+| `header.html` | Shared Header | 50 px network logo, English and Chinese names, Network Updates and the worldwide welcome |
+| `body.html` | Each draft | Issue type, date, lead item and optional sections with inline styles |
+| `footer.html` | Shared Footer | Contribution invitation, network name, website, contact, signup and subscription reminder |
+
+The header and footer are already configured. Only edit these settings when changing the design for all future emails. Keep the matching files in sync. Buttondown adds personal unsubscribe and subscription management links automatically. Never copy a recipient’s links into the template.
 
 Keep private meeting links, passcodes, subscriber details and private correspondence out of newsletters and this public repository. Use public event or registration pages; send private access details through the appropriate attendee channel. Share recordings and slides only with permission.
 
@@ -52,10 +57,7 @@ Use for a confirmed seminar, workshop or other event. Put the date, time, place 
 Subject: GBA-CCN | {Short event title} | {Day Month Year}
 Preview text: {Speaker} · {Time and time zone} · {Online or city}
 
-# GBA-CCN Network Updates
-
-**Event · {Issue date}**  
-*Greater Bay Area · Open worldwide*
+**Event · {Issue date}**
 
 ## [{Short event title}]({Full public event-page URL})
 
@@ -66,14 +68,6 @@ Preview text: {Speaker} · {Time and time zone} · {Online or city}
 
 {If registration is required: **[Register by {confirmed deadline}]({Public registration URL})**.}
 {If needed: {Confirmed eligibility, capacity or fee information}.}
-
----
-**[Share an event, opening or resource](https://xbtinchina.github.io/Greater-bay-CCN-association/join/)**
-
-[Website](https://xbtinchina.github.io/Greater-bay-CCN-association/) · [Events](https://xbtinchina.github.io/Greater-bay-CCN-association/events/) · [Positions](https://xbtinchina.github.io/Greater-bay-CCN-association/positions/) · [Resources](https://xbtinchina.github.io/Greater-bay-CCN-association/resources/) · [Contact](https://xbtinchina.github.io/Greater-bay-CCN-association/about/) · [Subscribe](https://buttondown.com/gba-ccn)
-
-Greater Bay Area Computational and Cognitive Neuroscience Network  
-You received this because you subscribed. Unsubscribe or manage preferences below.
 ```
 
 ## 2. Weekly update
@@ -84,10 +78,7 @@ The default. One useful item is enough. Use linked headlines and essential facts
 Subject: GBA-CCN | {Lead topic} + {Other main item}
 Preview text: {Next event date or deadline and one useful detail}
 
-# GBA-CCN Network Updates
-
-**Weekly · {Day Month Year}**  
-*Greater Bay Area · Open worldwide*
+**Weekly · {Day Month Year}**
 
 ## [{Lead item: specific title}]({Full public details URL})
 
@@ -104,14 +95,6 @@ Preview text: {Next event date or deadline and one useful detail}
 
 **[{New lab, resource or update}]({Full public URL})**  
 {One short sentence saying what is new; omit if the title says enough.}
-
----
-**[Share an event, opening or resource](https://xbtinchina.github.io/Greater-bay-CCN-association/join/)**
-
-[Website](https://xbtinchina.github.io/Greater-bay-CCN-association/) · [Events](https://xbtinchina.github.io/Greater-bay-CCN-association/events/) · [Positions](https://xbtinchina.github.io/Greater-bay-CCN-association/positions/) · [Resources](https://xbtinchina.github.io/Greater-bay-CCN-association/resources/) · [Contact](https://xbtinchina.github.io/Greater-bay-CCN-association/about/) · [Subscribe](https://buttondown.com/gba-ccn)
-
-Greater Bay Area Computational and Cognitive Neuroscience Network  
-You received this because you subscribed. Unsubscribe or manage preferences below.
 ```
 
 ## 3. Monthly summary
@@ -122,10 +105,7 @@ Optional; replaces that week's update. Use a few linked highlights, then upcomin
 Subject: GBA-CCN | {Month Year} | {Lead highlight}
 Preview text: {Main highlight} · {Next event or deadline}
 
-# GBA-CCN Network Updates
-
-**Monthly · {Month Year}**  
-*Greater Bay Area · Open worldwide*
+**Monthly · {Month Year}**
 
 ## Highlights
 
@@ -143,14 +123,6 @@ Preview text: {Main highlight} · {Next event or deadline}
 **[{Role}]({Full employer advert URL or network positions URL})**  
 {Lab or institution} · {City}  
 **Apply by {confirmed deadline}.**
-
----
-**[Share an event, opening or resource](https://xbtinchina.github.io/Greater-bay-CCN-association/join/)**
-
-[Website](https://xbtinchina.github.io/Greater-bay-CCN-association/) · [Events](https://xbtinchina.github.io/Greater-bay-CCN-association/events/) · [Positions](https://xbtinchina.github.io/Greater-bay-CCN-association/positions/) · [Resources](https://xbtinchina.github.io/Greater-bay-CCN-association/resources/) · [Contact](https://xbtinchina.github.io/Greater-bay-CCN-association/about/) · [Subscribe](https://buttondown.com/gba-ccn)
-
-Greater Bay Area Computational and Cognitive Neuroscience Network  
-You received this because you subscribed. Unsubscribe or manage preferences below.
 ```
 
 ## 4. Position announcement
@@ -161,10 +133,7 @@ Usually include openings in the weekly update. For a separate announcement, reta
 Subject: GBA-CCN | {Role} at {Institution}
 Preview text: {Research area} · {City} · {Confirmed deadline}
 
-# GBA-CCN Network Updates
-
-**Position · {Issue date}**  
-*Greater Bay Area · Open worldwide*
+**Position · {Issue date}**
 
 ## [{Role or research area}]({Full employer advert URL or network positions URL})
 
@@ -175,17 +144,11 @@ Preview text: {Research area} · {City} · {Confirmed deadline}
 
 **Required:** {Essential qualification or eligibility only}.
 {If useful: **Start / duration / funding:** {Confirmed details}.}
-
----
-**[Share an event, opening or resource](https://xbtinchina.github.io/Greater-bay-CCN-association/join/)**
-
-[Website](https://xbtinchina.github.io/Greater-bay-CCN-association/) · [Events](https://xbtinchina.github.io/Greater-bay-CCN-association/events/) · [Positions](https://xbtinchina.github.io/Greater-bay-CCN-association/positions/) · [Resources](https://xbtinchina.github.io/Greater-bay-CCN-association/resources/) · [Contact](https://xbtinchina.github.io/Greater-bay-CCN-association/about/) · [Subscribe](https://buttondown.com/gba-ccn)
-
-Greater Bay Area Computational and Cognitive Neuroscience Network  
-You received this because you subscribed. Unsubscribe or manage preferences below.
 ```
 
 ## Before sending
+
+Link the event title to its public page and use “Register” only for a registration page. Link positions to the employer’s advert or the network’s positions list. Use the coordinator page for general contact.
 
 Check for unfilled placeholders and empty sections; verify current dates, eligibility and deadlines; open the links; preview at a narrow width; and confirm the intended audience and automatic unsubscribe footer. After sending, use Buttondown's sent record as the history. Keep subscriber addresses and delivery reports out of the repository.
 
