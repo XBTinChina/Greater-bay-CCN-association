@@ -1,0 +1,19 @@
+# Created from issue #77 by the intake workflow. Edit this file by pull request.
+
+pi: Mathieu Yang
+pi_native: 杨天麒
+lab: Music Brain Science Research Center
+institution: Yantai University
+institution_short: Yantai U
+department: Music and Dance College
+city: Yantai
+tier: affiliate
+keywords:
+  - generative music
+  - emotion regulation
+  - college students
+  - music cognition
+description: >-
+  We investigate how generative music facilitates emotion regulation among college students,
+  combining auditory neuroscience and computational audio
+joined: 2026-12-25
